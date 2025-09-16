@@ -1,5 +1,5 @@
 <template>
-  <Center class="h-100">
+  <div class="h-100 d-flex justify-content-center align-items-center">
 
     <div class="card d-inline-block text-start">
 
@@ -21,7 +21,7 @@
 
     </div>
 
-  </Center>
+  </div>
 </template>
 
 <script lang="ts">
