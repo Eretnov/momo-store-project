@@ -1,5 +1,6 @@
 <template>
   <table class="table table-hover align-middle">
+    <caption class="visually-hidden">Список товаров в корзине</caption>
     <thead>
       <tr>
         <th scope="col">Название</th>
