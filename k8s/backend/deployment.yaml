@@ -26,14 +26,22 @@ spec:
           image: gitlab.praktikum-services.ru:5050/std-040-31/momo-store/momo-backend:$VERSION
           resources:
             requests:
-              memory: "512Mi"
+              memory: "128Mi"
               cpu: 0.1
             limits:
-              memory: "1025Mi"
+              memory: "256Mi"
               cpu: 0.2 
           imagePullPolicy: IfNotPresent
           ports:
             - name: backend
               containerPort: 8081
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 2
       imagePullSecrets:
-        - name: docker-config-secret
+        - name: docker-secret

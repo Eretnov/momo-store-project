@@ -23,6 +23,13 @@ spec:
       containers:
         - name: frontend
           image: gitlab.praktikum-services.ru:5050/std-040-31/momo-store/momo-frontend:$VERSION
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: 0.1
+            limits:
+              memory: "256Mi"
+              cpu: 0.2 
           imagePullPolicy: IfNotPresent
           volumeMounts:
             - name: nginx-conf
@@ -32,8 +39,16 @@ spec:
           ports:
             - name: frontend
               containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 2      
       imagePullSecrets:
-        - name: docker-config-secret
+        - name: docker-secret
       volumes:
         - name: nginx-conf
           configMap:

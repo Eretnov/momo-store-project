@@ -43,3 +43,10 @@ spec:
             name: backend
             port:
               number: 8081
+      - path: /metrics
+        pathType: Prefix
+        backend:
+          service:
+            name: backend
+            port:
+              number: 8081

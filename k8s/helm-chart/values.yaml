@@ -1,0 +1,114 @@
+environment: "production"
+
+backend:
+
+  replicaCount: 1
+
+  image:
+    repository: gitlab.praktikum-services.ru:5050/std-040-31/momo-store/momo-backend
+    tag: 1.0.2381963
+    pullPolicy: IfNotPresent
+
+  imagePullSecrets:
+    - name: docker-secret
+
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "0.1"
+    limits:
+      memory: "256Mi"
+      cpu: "0.2"
+
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 8081
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 2
+
+  revisionHistoryLimit: 6
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 20%
+
+  containerPort: 8081
+
+  prometheus:
+    path: /metrics
+    port: "8081"
+    scrape: "true"
+
+  service:
+    type: ClusterIP
+    port: 8081
+    targetPort: 8081
+
+frontend:
+
+  replicaCount: 1
+
+  image:
+    repository: gitlab.praktikum-services.ru:5050/std-040-31/momo-store/momo-frontend
+    tag: 1.0.2382333
+    pullPolicy: IfNotPresent
+
+  strategy:
+    type: RollingUpdate
+
+  imagePullSecrets:
+    - name: docker-config-secret
+
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "0.1"
+    limits:
+      memory: "256Mi"
+      cpu: "0.2"
+
+  livenessProbe:
+    httpGet:
+      path: /
+      port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 2
+
+  nginxConfConfigMapName: nginx-conf
+  
+  containerPort: 8080
+
+  revisionHistoryLimit: 6
+
+  service:
+    type: ClusterIP
+    port: 8080
+    
+  ingress:
+    className: nginx
+    clusterIssuer: http01-clusterissuer
+    host: std-040-31.k8s.praktikum-services.tech
+    tlsSecretName: global-wildcard
+    paths:
+      - path: /
+        serviceName: frontend
+        port: 8080
+      - path: /products
+        serviceName: backend
+        port: 8081
+      - path: /categories
+        serviceName: backend
+        port: 8081
+      - path: /auth
+        serviceName: backend
+        port: 8081
+      - path: /metrics
+        serviceName: backend
+        port: 8081

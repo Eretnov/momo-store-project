@@ -1,0 +1,8 @@
+---
+apiVersion: v2
+type: application
+name: frontend
+description: Helm Chart For Frontend
+
+version: 0.0.1
+appVersion: "latest"
