@@ -1,6 +1,5 @@
 stages:
   - module-pipelines
-  - release
   - deploy
 
 frontend:
@@ -21,21 +20,16 @@ backend:
     - changes:
       - "backend/**/*"
 
-release-helm-chart:
-  stage: release
-  image: alpine/helm:3.12.0
-  script:
-    - cd k8s
-    - >
-      helm package --dependency-update 
-      --version "1.0.${CI_PIPELINE_ID}" 
-      --app-version "1.0.${CI_COMMIT_SHORT_SHA}" ./momo-chart
-    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS $NEXUS_HELM_REPO --upload-file *.tgz
+infrastructure:
+  stage: module-pipelines
+  trigger:
+    include: "/infrastructure/.gitlab-ci.yml"
+    strategy: depend
   rules:
     - changes:
-      - "k8s/momo-chart/**/*" # or "backend/**/*" or "frontend/**/*"
+      - "infrastructure/momo-chart/**/*"
 
-deploy_helm:
+deploy-helm:
   stage: deploy
   image: alpine/k8s:1.26.10
   before_script:
@@ -44,16 +38,21 @@ deploy_helm:
     - echo "$KUBECONFIG_BASE64" | base64 -d > ~/.kube/config
     - chmod 600 ~/.kube/config
   script:
-    - envsubst < k8s/backend/secrets.yaml | kubectl apply -f -
+    - envsubst < infrastructure/backend/secrets.yaml | kubectl apply -f -
     - helm repo add nexus-helm $NEXUS_HELM_REPO --username $NEXUS_REPO_USER --password $NEXUS_REPO_PASS
     - helm repo update
     - >
       helm upgrade --install momo-std-040-31 nexus-helm/momo-store --atomic 
       --dependency-update 
-#      --set backend.image.tag="$BACKEND_VERSION" 
-#      --set frontend.image.tag="$FRONTEND_VERSION" 
+#     --set backend.image.tag="$BACKEND_VERSION" 
+#     --set frontend.image.tag="$FRONTEND_VERSION" 
   after_script:
     - rm -f ~/.kube/config
   needs:
-    - release-helm-chart
+    - job: frontend
+      optional: true
+    - job: backend
+      optional: true
+    - job: infrastructure
+      optional: true
   when: manual
