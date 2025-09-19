@@ -4,11 +4,11 @@ type: application
 name: momo-store
 description: Momo Store Helm Chart
 
-version: 0.0.1
+version: 1.0.0
 appVersion: "latest"
 
 dependencies:
   - name: backend
-    version: 0.0.1
+    version: 1.0.0
   - name: frontend
-    version: 0.0.1
+    version: 1.0.0

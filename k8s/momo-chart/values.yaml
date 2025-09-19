@@ -62,7 +62,7 @@ frontend:
     type: RollingUpdate
 
   imagePullSecrets:
-    - name: docker-config-secret
+    - name: docker-secret
 
   resources:
     requests:

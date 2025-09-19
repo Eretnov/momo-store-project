@@ -4,5 +4,5 @@ type: application
 name: backend
 description: Helm Chart For Backend
 
-version: 0.0.1
+version: 1.0.0
 appVersion: "latest"

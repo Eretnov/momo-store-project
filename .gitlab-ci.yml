@@ -1,5 +1,6 @@
 stages:
   - module-pipelines
+  - release
 
 frontend:
   stage: module-pipelines
@@ -18,3 +19,17 @@ backend:
   rules:
     - changes:
       - "backend/**/*"
+
+release-helm-chart:
+  stage: release
+  image: alpine/helm:3.12.0
+  script:
+    - cd k8s
+    - >
+      helm package --dependency-update 
+      --version "1.0.${CI_PIPELINE_ID}" 
+      --app-version "1.0.${CI_COMMIT_SHORT_SHA}" ./momo-chart
+    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS $NEXUS_HELM_REPO --upload-file *.tgz
+  rules:
+    - changes:
+      - "k8s/momo-chart/**/*" # or "backend/**/*" or "frontend/**/*"
