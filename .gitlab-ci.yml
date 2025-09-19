@@ -35,25 +35,25 @@ release-helm-chart:
     - changes:
       - "k8s/momo-chart/**/*" # or "backend/**/*" or "frontend/**/*"
 
-  deploy_helm:
-    stage: deploy
-    image: alpine/k8s:1.26.10
-    before_script:
-      - apk add --no-cache gettext
-      - mkdir -p ~/.kube
-      - echo "$KUBECONFIG_BASE64" | base64 -d > ~/.kube/config
-      - chmod 600 ~/.kube/config
-    script:
-      - envsubst < k8s/backend/secrets.yaml | kubectl apply -f -
-      - helm repo add nexus-helm $NEXUS_HELM_REPO --username $NEXUS_REPO_USER --password $NEXUS_REPO_PASS
-      - helm repo update
-      - >
-        helm upgrade --install momo-std-040-31 nexus-helm/momo-store --atomic 
-        --dependency-update 
-#       --set backend.image.tag="$BACKEND_VERSION" 
-#       --set frontend.image.tag="$FRONTEND_VERSION" 
-    after_script:
-      - rm -f ~/.kube/config
-    needs:
-      - release-helm-chart
-    when: manual
+deploy_helm:
+  stage: deploy
+  image: alpine/k8s:1.26.10
+  before_script:
+    - apk add --no-cache gettext
+    - mkdir -p ~/.kube
+    - echo "$KUBECONFIG_BASE64" | base64 -d > ~/.kube/config
+    - chmod 600 ~/.kube/config
+  script:
+    - envsubst < k8s/backend/secrets.yaml | kubectl apply -f -
+    - helm repo add nexus-helm $NEXUS_HELM_REPO --username $NEXUS_REPO_USER --password $NEXUS_REPO_PASS
+    - helm repo update
+    - >
+      helm upgrade --install momo-std-040-31 nexus-helm/momo-store --atomic 
+      --dependency-update 
+#      --set backend.image.tag="$BACKEND_VERSION" 
+#      --set frontend.image.tag="$FRONTEND_VERSION" 
+  after_script:
+    - rm -f ~/.kube/config
+  needs:
+    - release-helm-chart
+  when: manual
