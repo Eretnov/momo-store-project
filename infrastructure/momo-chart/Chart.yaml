@@ -8,7 +8,17 @@ version: 1.0.0
 appVersion: "latest"
 
 dependencies:
+  - name: ingress-nginx
+    version: 4.2.5
+    repository: https://kubernetes.github.io/ingress-nginx
+  - name: loki-stack
+    version: 2.10.2
+    repository: https://grafana.github.io/helm-charts
   - name: backend
     version: 1.0.0
   - name: frontend
     version: 1.0.0
+  - name: prometheus
+    version: 1.0.0
+  - name: grafana
+    version: 0.17.0

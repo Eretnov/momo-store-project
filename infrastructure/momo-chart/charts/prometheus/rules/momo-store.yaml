@@ -1,0 +1,12 @@
+---
+groups:
+  - name: Momo store rules
+    rules:
+    - alert: InstanceDown
+      expr: up{app="backend"} == 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: Backend instance is down!
+        description: Backend instance is down for more than 1 minute

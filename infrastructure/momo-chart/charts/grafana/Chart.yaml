@@ -1,0 +1,7 @@
+apiVersion: v2
+name: grafana
+description: Momo Store Grafana
+type: application
+
+version: 0.17.0
+appVersion: v0.23.0

@@ -1,5 +1,13 @@
 environment: "production"
 
+loki-stack:
+  promtail:
+    enabled: true
+    config:
+      logLevel: info
+      clients:
+        - url: http://{{ .Release.Name }}-loki:3100/loki/api/v1/push
+
 backend:
 
   replicaCount: 1
@@ -94,8 +102,8 @@ frontend:
   ingress:
     className: nginx
     clusterIssuer: http01-clusterissuer
-    host: std-040-31.k8s.praktikum-services.tech
-    tlsSecretName: global-wildcard
+    host: momo.aeretnov.store
+    tlsSecretName: domain-name-secret
     paths:
       - path: /
         serviceName: frontend

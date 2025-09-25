@@ -16,3 +16,20 @@ vendor/
 .idea/
 .vscode/
 .DS_Store
+
+# Игнорировать папку .terraform и всё её содержимое
+infrastructure/terraform-cluster/.terraform/
+infrastructure/terraform-bootstrap/.terraform/
+infrastructure/terraform-dns/.terraform/
+
+# Игнорировать файл .terraform.lock.hcl в папке terraform
+infrastructure/terraform-cluster/.terraform.lock.hcl
+infrastructure/terraform-bootstrap/.terraform.lock.hcl
+infrastructure/terraform-dns/.terraform.lock.hcl
+
+# Игнорировать файлы состояний
+*.tfstate
+*.tfstate.backup
+*.tfvars
+*.tfplan
+*.tfapply

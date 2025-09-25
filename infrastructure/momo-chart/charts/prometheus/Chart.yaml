@@ -1,0 +1,7 @@
+apiVersion: v2
+name: prometheus
+type: application
+description: Momo Store Prometheus
+
+version: 1.0.0
+appVersion: "v1.0.0"
