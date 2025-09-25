@@ -9,10 +9,10 @@ spec:
   ingressClassName: "nginx"
   tls:
     - hosts:
-        - "std-040-31.k8s.praktikum-services.tech"
-      secretName: global-wildcard
+        - "momo.aeretnov.store"
+      secretName: domain-name-secret
   rules:
-  - host: "std-040-31.k8s.praktikum-services.tech"
+  - host: "momo.aeretnov.store"
     http:
       paths:
       - path: /

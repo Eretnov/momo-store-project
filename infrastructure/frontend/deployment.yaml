@@ -18,8 +18,6 @@ spec:
       labels:
         app: frontend
     spec:
-      nodeSelector:
-        app: frontend
       containers:
         - name: frontend
           image: gitlab.praktikum-services.ru:5050/std-040-31/momo-store/momo-frontend:$VERSION
