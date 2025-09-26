@@ -14,7 +14,7 @@ backend:
 
   image:
     repository: gitlab.praktikum-services.ru:5050/std-040-31/momo-store/momo-backend
-    tag: 1.0.2381963
+    tag: 1.0.2401772
     pullPolicy: IfNotPresent
 
   imagePullSecrets:
