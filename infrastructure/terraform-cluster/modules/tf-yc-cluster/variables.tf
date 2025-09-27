@@ -35,7 +35,7 @@ variable "node_memory" {
 
 variable "node_cores" {
   type        = number
-  default     = 2
+  default     = 4
 }
 
 variable "node_core_fraction" {
@@ -61,4 +61,14 @@ variable "nodes_count" {
 variable "k8s_version" {
   type        = string
   default     = "1.32"
+}
+
+variable "cert_manager_version" {
+  type        = string
+  default     = "v1.18.2"
+}
+
+variable "ingress_nginx_version" {
+  type        = string
+  default     = "4.2.5"
 }

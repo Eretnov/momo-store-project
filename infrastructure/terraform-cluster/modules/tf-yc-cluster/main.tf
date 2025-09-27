@@ -87,3 +87,179 @@ resource "yandex_kubernetes_node_group" "k8s-node-group" {
     }
   }
 }
+
+data "yandex_kubernetes_cluster" "cluster_data" {
+  cluster_id = yandex_kubernetes_cluster.k8s_cluster.id
+
+  depends_on = [yandex_kubernetes_cluster.k8s_cluster]
+}
+
+provider "kubernetes" {
+  host  = data.yandex_kubernetes_cluster.cluster_data.master[0].external_v4_endpoint
+  token = data.yandex_client_config.client.iam_token
+  
+  cluster_ca_certificate = data.yandex_kubernetes_cluster.cluster_data.master[0].cluster_ca_certificate
+}
+
+provider "helm" {
+  kubernetes {
+    host  = data.yandex_kubernetes_cluster.cluster_data.master[0].external_v4_endpoint
+    token = data.yandex_client_config.client.iam_token
+    cluster_ca_certificate = data.yandex_kubernetes_cluster.cluster_data.master[0].cluster_ca_certificate
+  }
+}
+
+data "yandex_client_config" "client" {}
+
+resource "kubernetes_namespace" "cert_manager" {
+  metadata {
+    name = "cert-manager"
+    labels = {
+      "app.kubernetes.io/name" = "cert-manager"
+    }
+  }
+
+  depends_on = [yandex_kubernetes_cluster.k8s_cluster]
+}
+
+resource "helm_release" "cert_manager" {
+  name       = "cert-manager"
+  repository = "https://charts.jetstack.io"
+  chart      = "cert-manager"
+  version    = "v1.18.2"
+  namespace  = kubernetes_namespace.cert_manager.metadata[0].name
+  create_namespace = false
+
+  set {
+    name  = "installCRDs"
+    value = "true"
+  }
+
+  set {
+    name  = "serviceAccount.create"
+    value = "true"
+  }
+
+  set {
+    name  = "serviceAccount.name"
+    value = "cert-manager"
+  }
+
+  depends_on = [
+    yandex_kubernetes_node_group.k8s-node-group,
+    kubernetes_namespace.cert_manager
+  ]
+}
+
+resource "kubernetes_namespace" "ingress-nginx" {
+  metadata {
+    name = "ingress-nginx"
+    labels = {
+      "app.kubernetes.io/name" = "ingress-nginx"
+    }
+  }
+
+  depends_on = [yandex_kubernetes_cluster.k8s_cluster]
+}
+
+resource "helm_release" "ingress_nginx" {
+  name       = "ingress-nginx"
+  repository = "https://kubernetes.github.io/ingress-nginx"
+  chart      = "ingress-nginx"
+  version    = "4.2.5"
+  namespace  = "ingress-nginx"
+
+  set {
+    name  = "controller.service.type"
+    value = "LoadBalancer"
+  }
+
+  set {
+    name  = "controller.service.externalTrafficPolicy"
+    value = "Local"
+  }
+
+  depends_on = [yandex_kubernetes_cluster.k8s_cluster]
+}
+
+data "kubernetes_service" "ingress_nginx_controller" {
+  metadata {
+    name      = "ingress-nginx-controller"
+    namespace = "ingress-nginx"
+  }
+
+  depends_on = [helm_release.ingress_nginx]
+}
+
+resource "kubernetes_namespace" "gitlab_ci" {
+  metadata {
+    name = "gitlab-ci"
+    labels = {
+      "app.kubernetes.io/name" = "gitlab-ci"
+    }
+  }
+
+  depends_on = [yandex_kubernetes_cluster.k8s_cluster]
+}
+
+resource "kubernetes_namespace" "momo_store" {
+  metadata {
+    name = "momo-store"
+    labels = {
+      "app.kubernetes.io/name" = "momo-store"
+    }
+  }
+
+  depends_on = [yandex_kubernetes_cluster.k8s_cluster]
+}
+
+resource "kubernetes_service_account" "gitlab_ci" {
+  metadata {
+    name      = "gitlab-ci-sa"
+    namespace = kubernetes_namespace.gitlab_ci.metadata[0].name
+  }
+
+  automount_service_account_token = true
+
+  depends_on = [kubernetes_namespace.gitlab_ci]
+}
+
+resource "kubernetes_cluster_role_binding" "gitlab_ci_cluster_admin" {
+  metadata {
+    name = "gitlab-ci-cluster-admin"
+  }
+
+  role_ref {
+    api_group = "rbac.authorization.k8s.io"
+    kind      = "ClusterRole"
+    name      = "cluster-admin"
+  }
+
+  subject {
+    kind      = "ServiceAccount"
+    name      = kubernetes_service_account.gitlab_ci.metadata[0].name
+    namespace = kubernetes_namespace.gitlab_ci.metadata[0].name
+  }
+}
+
+resource "kubernetes_secret_v1" "gitlab_ci_token" {
+  metadata {
+    name = "gitlab-ci-token"
+    namespace = kubernetes_namespace.gitlab_ci.metadata[0].name
+    annotations = {
+      "kubernetes.io/service-account.name" = kubernetes_service_account.gitlab_ci.metadata[0].name
+    }
+  }
+  type = "kubernetes.io/service-account-token"
+
+  depends_on = [kubernetes_service_account.gitlab_ci]
+}
+
+data "kubernetes_secret_v1" "gitlab_ci_token_data" {
+  metadata {
+    name = kubernetes_secret_v1.gitlab_ci_token.metadata[0].name
+    namespace = kubernetes_namespace.gitlab_ci.metadata[0].name
+  }
+
+  depends_on = [kubernetes_secret_v1.gitlab_ci_token]
+}

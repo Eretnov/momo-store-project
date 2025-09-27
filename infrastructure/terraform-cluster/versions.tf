@@ -4,6 +4,10 @@ terraform {
       source  = "yandex-cloud/yandex"
       version = ">= 0.87.0"
     }
+    helm = {
+      source  = "hashicorp/helm"
+      version = "~> 2.0"
+    }
   }
     backend "s3" {
     endpoints = {
