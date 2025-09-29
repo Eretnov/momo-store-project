@@ -44,8 +44,8 @@ deploy-helm:
     - >
       helm upgrade --install momo-store nexus-helm/momo-store --atomic 
       --dependency-update 
-#     --set backend.image.tag="$BACKEND_VERSION" 
-#     --set frontend.image.tag="$FRONTEND_VERSION" 
+      --set backend.image.tag="$BACKEND_VERSION" 
+      --set frontend.image.tag="$FRONTEND_VERSION" 
   after_script:
     - rm -f ~/.kube/config
   needs:

@@ -1,7 +1,7 @@
 resource "yandex_dns_zone" "public_zone" {
-  name        = "ae-public-dns"
+  name        = var.dns_zone_name
   description = "Public DNS zone for my domain"
-  zone        = "aeretnov.store."
+  zone        = var.domain_name
   public      = true
   
   labels = {

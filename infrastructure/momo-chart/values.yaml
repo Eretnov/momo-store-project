@@ -20,7 +20,7 @@ backend:
 
   image:
     repository: gitlab.praktikum-services.ru:5050/std-040-31/momo-store/momo-backend
-    tag: 1.0.2401772
+    tag: ""
     pullPolicy: IfNotPresent
 
   imagePullSecrets:
@@ -69,10 +69,10 @@ frontend:
 
   image:
     repository: gitlab.praktikum-services.ru:5050/std-040-31/momo-store/momo-frontend
-    tag: 1.0.2382333
+    tag: ""
     pullPolicy: IfNotPresent
 
-  prometheus_exporter: nginx/nginx-prometheus-exporter:1.5.0
+  prometheus_exporter: nginx/nginx-prometheus-exporter:1.4.2
   
   annotations:
     prometheus.io/path: /metrics

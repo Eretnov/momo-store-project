@@ -16,3 +16,13 @@ variable "zone" {
 variable "public_ip" {
   type        = string
 }
+
+variable "dns_zone_name" {
+  type        = string
+  default     = "ae-public-dns"
+}
+
+variable "domain_name" {
+  type        = string
+  default     = "aeretnov.store."
+}
