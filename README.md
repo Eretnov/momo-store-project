@@ -10,7 +10,7 @@
 - Развертывание приложения осуществляется с использованием Downstream pipeline
 - При изменениях в соответствующих директориях, запускаются pipeline для backend, frontend и infrastructure/momo-chart
 - backend и frontend проходят этапы сборки (Dockerfile), тестирования (SonarQube/SAST), релиза ([GitLab Container Registry](https://gitlab.praktikum-services.ru/std-040-31/momo-store/container_registry))
-- momo-chart проходит этап релиза в ([Nexus](https://nexus.praktikum-services.tech/#browse/browse:momo-store-helm-std-040-31))
+- momo-chart проходит этап релиза в [Nexus](https://nexus.praktikum-services.tech/#browse/browse:momo-store-helm-std-040-31)
 - Этап деплоя осуществляется в manual режиме (при изменениях backend/frontend/momo-chart)
 
 ## Инфраструктура 
@@ -35,10 +35,10 @@
 
 ### Описание выходных данных
 
-| Имя переменной  | Описание                                                       |
-|-----------------|----------------------------------------------------------------|
-| `access_key`    | Идентификатор статического ключа сервисного аккаунта.          |
-| `secret_key`    | Секретный ключ сервисного аккаунта.                            |
+| Имя переменной  | Описание                                                    |
+|-----------------|-------------------------------------------------------------|
+| `access_key`    | Идентификатор статического ключа сервисного аккаунта.       |
+| `secret_key`    | Секретный ключ сервисного аккаунта.                         |
     
 Переменные sensitive, для извлечения выполнить:
 ```sh
@@ -95,7 +95,7 @@ terraform output kubeconfig_base64
 ```
 
 kubeconfig - конфигурация для локального доступа к кластеру
-kubeconfig_base64 - конфигурация для доступа к кластеру в GitLab CI 
+kubeconfig_base64 - конфигурация для доступа к кластеру из GitLab CI 
 load_balancer_ip следует использовать для конфигурации terraform-dns
 
 3. **terraform-dns**:
@@ -109,7 +109,7 @@ load_balancer_ip следует использовать для конфигур
 | token           | token доступа к Yandex Cloud       | string | да          | -                         |
 | cloud_id        | Идентификатор облака Yandex.Cloud  | string | да          | -                         |
 | folder_id       | Идентификатор каталога Yandex.Cloud| string | да          | -                         |
-| public_ip       | Внешний адрес Load Balancer        | string | да          | -                         |
+| public_ip       | Внешний IP адрес Load Balancer     | string | да          | -                         |
 | dns_zone_name   | Имя зоны DNS                       | string | нет         | ae-public-dns             |
 | domain_name     | Доменная зона                      | string | нет         | aeretnov.store.           |
 
@@ -152,20 +152,22 @@ load_balancer_ip следует использовать для конфигур
 Для локальной установки:
 
 ```sh
-      kubectl apply -f infrastructure/manifests/backend/secrets.yaml 
-      helm repo add nexus-helm https://nexus.praktikum-services.tech/repository/momo-store-helm-std-040-31/ --username <REPO_USER> --password <REPO_PASS>
-      helm repo update
-      helm upgrade --install momo-store nexus-helm/momo-store --atomic \
-      --dependency-update \
-      --set backend.image.tag=<BACKEND_VERSION> \
-      --set frontend.image.tag=<FRONTEND_VERSION> 
+kubectl apply -f infrastructure/manifests/backend/secrets.yaml 
+helm repo add nexus-helm https://nexus.praktikum-services.tech/repository/momo-store-helm-std-040-31/ \
+--username <REPO_USER> \
+--password <REPO_PASS>
+helm repo update
+helm upgrade --install momo-store nexus-helm/momo-store --atomic \
+--dependency-update \
+--set backend.image.tag=<BACKEND_VERSION> \
+--set frontend.image.tag=<FRONTEND_VERSION> 
 ```
 
 Приложение доступно по адресу <https://momo.aeretnov.store/>
 
 ## Мониторинг
 
-Grafana/Prometheus/Loki-stack включены зависимостями в Helm-чарт приложения
+Grafana/Prometheus/Loki-stack включены зависимостями в Helm-чарт приложения.
 Для доступа добавлены ingress ресурсы, в DNS зоне созданы А-записи:
 - [Grafana](https://grafana.aeretnov.store/)
 - [Prometheus](https://prometheus.aeretnov.store/targets)

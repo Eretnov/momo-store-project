@@ -11,12 +11,12 @@ loki-stack:
 
   loki:
     podAnnotations:
-      prometheus.io/scrape: "true"
+      prometheus.io/scrape: "false"
       prometheus.io/port: "3100"
 
 backend:
 
-  replicaCount: 1
+  replicaCount: 2
 
   image:
     repository: gitlab.praktikum-services.ru:5050/std-040-31/momo-store/momo-backend
