@@ -24,6 +24,8 @@ spec:
       app: {{ .Chart.Name }}
   template:
     metadata:
+      annotations:
+        {{ toYaml .Values.annotations | indent 8 }}
       labels:
         app: {{ .Chart.Name }}
     spec:
@@ -43,6 +45,10 @@ spec:
               containerPort: {{ .Values.containerPort }}
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
+        - name: exporter
+          image: {{ .Values.prometheus_exporter }}
+          args:
+            - -nginx.scrape-uri=http://127.0.0.1:{{ .Values.service.port }}/stub_status
       imagePullSecrets:
         {{- toYaml .Values.imagePullSecrets | nindent 8 }}
       volumes:

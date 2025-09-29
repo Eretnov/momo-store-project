@@ -35,6 +35,12 @@ data:
           index index.html;
           try_files $uri $uri/ /index.html;
         }
+
+        location /stub_status {
+          allow 127.0.0.1;
+          deny all;
+          stub_status on;
+        }
        }
       }
 
