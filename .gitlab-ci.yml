@@ -20,14 +20,14 @@ backend:
     - changes:
       - "backend/**/*"
 
-infrastructure:
+release-helm:
   stage: module-pipelines
   trigger:
-    include: "/infrastructure/.gitlab-ci.yml"
+    include: "/kubernetes/.gitlab-ci.yml"
     strategy: depend
   rules:
     - changes:
-      - "infrastructure/momo-chart/**/*"
+      - "kubernetes/momo-chart/**/*"
 
 deploy-helm:
   stage: deploy
@@ -38,7 +38,7 @@ deploy-helm:
     - echo "$KUBECONFIG_BASE64" | base64 -d > ~/.kube/config
     - chmod 600 ~/.kube/config
   script:
-    - envsubst < infrastructure/manifests/backend/secrets.yaml | kubectl apply -f -
+    - envsubst < kubernetes/manifests/backend/secrets.yaml | kubectl apply -f -
     - helm repo add nexus-helm $NEXUS_HELM_REPO --username $NEXUS_REPO_USER --password $NEXUS_REPO_PASS
     - helm repo update
     - >
@@ -53,6 +53,6 @@ deploy-helm:
       optional: true
     - job: backend
       optional: true
-    - job: infrastructure
+    - job: release-helm
       optional: true
   when: manual

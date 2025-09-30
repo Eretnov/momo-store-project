@@ -7,15 +7,20 @@
 ## Репозиторий 
 
 Код хранится в едином репозитории [momo-store](https://gitlab.praktikum-services.ru/std-040-31/momo-store)
+1. backend - исходный код backend
+2. frontend - исходный код frontend
+3. kubernetes - манифесты kuberntetes и helm-чарт
+4. terraform - конфигурация необходимой инфраструктуры в Yandex Cloud
+
 - Развертывание приложения осуществляется с использованием Downstream pipeline
-- При изменениях в соответствующих директориях, запускаются pipeline для backend, frontend и infrastructure/momo-chart
+- При изменениях в соответствующих директориях, запускаются pipeline для backend, frontend и kubernetes/momo-chart
 - backend и frontend проходят этапы сборки (Dockerfile), тестирования (SonarQube/SAST), релиза ([GitLab Container Registry](https://gitlab.praktikum-services.ru/std-040-31/momo-store/container_registry))
 - momo-chart проходит этап релиза в [Nexus](https://nexus.praktikum-services.tech/#browse/browse:momo-store-helm-std-040-31)
 - Этап деплоя осуществляется в manual режиме (при изменениях backend/frontend/momo-chart)
 
 ## Инфраструктура 
 
-Для развертывания необходимой инфраструктуры в Yandex Cloud в проекте описано 3 конфигурации Terraform, которые следует применить последовательно:
+Для развертывания необходимой инфраструктуры в Yandex Cloud в проекте описаны 3 конфигурации Terraform, которые следует применить последовательно:
 
 1. **terraform-bootstrap**:
 - Создает bucket для хранения состояния terraform-cluster
@@ -45,7 +50,7 @@
 terraform output access_key
 terraform output secret_key
 ```
-Сохранить значения в файл backend.tfvars, необходимы для доступа к bucket бэкенда для хранения состояний  
+Сохранить значения в файл backend.tfvars, необходимы для доступа к bucket бэкендом для хранения состояний.
 
 2. **terraform-cluster**:
 - Создает кластер Managed Service for Kubernetes
@@ -71,7 +76,7 @@ terraform output secret_key
 | node_memory           | RAM                                 | number | нет         | 8                       |
 | node_cores            | CPU                                 | number | нет         | 4                       |
 | node_core_fraction    | Уровень производительности CPU      | number | нет         | 20                      |
-| boot_disk_type        | Зона размещения ресурсов            | string | нет         | network-hdd             |
+| boot_disk_type        | Идентификатор типа диска            | string | нет         | network-hdd             |
 | boot_disk_size        | Размер HDD                          | number | нет         | 64                      |
 | nodes_count           | Количество worker нод               | number | нет         | 2                       |
 | k8s_version           | Версия Kubernetes                   | string | нет         | 1.32                    |
@@ -82,7 +87,7 @@ terraform output secret_key
 
 | Имя переменной         | Описание                                                  |
 |------------------------|-----------------------------------------------------------|
-| `kubeconfig`           | Конфигурационный файл для доступа к кластеру (беp CLI).   |
+| `kubeconfig`           | Конфигурационный файл для доступа к кластеру (без CLI).   |
 | `kubeconfig_base64`    | Конфигурационный файл для доступа к кластеру (base64).    |
 | `cert_manager_status`  | Статус деплоя Cert-manager в кластер.                     |
 | `ingress_nginx_status` | Статус деплоя Ingress Nginx в кластер.                    |
@@ -96,7 +101,7 @@ terraform output kubeconfig_base64
 
 kubeconfig - конфигурация для локального доступа к кластеру
 kubeconfig_base64 - конфигурация для доступа к кластеру из GitLab CI 
-load_balancer_ip следует использовать для конфигурации terraform-dns
+load_balancer_ip следует использовать для конфигурации terraform-dns (переменная public_ip)
 
 3. **terraform-dns**:
 - Создает публичную DNS зону
@@ -147,12 +152,12 @@ load_balancer_ip следует использовать для конфигур
 
 ## Установка приложения
 
-Деплой осуществляется через GitLab CI
+Деплой осуществляется через GitLab CI.
 
 Для локальной установки:
 
 ```sh
-kubectl apply -f infrastructure/manifests/backend/secrets.yaml 
+kubectl apply -f kubernetes/manifests/backend/secrets.yaml 
 helm repo add nexus-helm https://nexus.praktikum-services.tech/repository/momo-store-helm-std-040-31/ \
 --username <REPO_USER> \
 --password <REPO_PASS>
@@ -163,7 +168,7 @@ helm upgrade --install momo-store nexus-helm/momo-store --atomic \
 --set frontend.image.tag=<FRONTEND_VERSION> 
 ```
 
-Приложение доступно по адресу <https://momo.aeretnov.store/>
+<big>Приложение доступно по адресу <https://momo.aeretnov.store/></big>
 
 ## Мониторинг
 

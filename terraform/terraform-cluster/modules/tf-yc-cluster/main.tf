@@ -168,6 +168,7 @@ resource "helm_release" "ingress_nginx" {
   chart      = "ingress-nginx"
   version    = "4.2.5"
   namespace  = "ingress-nginx"
+  force_update = true
 
   set {
     name  = "controller.service.type"
